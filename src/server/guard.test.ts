@@ -1,3 +1,4 @@
+/** Tests for request validation: content type, size limit, JSON and schema errors. */
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { fail, readBody, reply } from "./guard";

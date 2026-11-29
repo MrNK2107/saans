@@ -1,3 +1,4 @@
+/** Optional Firestore sync of the signed-in owner's household. */
 import type { User } from "firebase/auth";
 import { ProfileSchema, type Profile } from "@/core/types";
 import { getFirebase } from "./firebase";
@@ -13,6 +14,7 @@ export interface HouseholdRecord {
   updatedAt: string;
 }
 
+/** Builds the Firestore record for a profile, stripped to plain JSON and stamped with the time. */
 export function toRecord(ownerId: string, profile: Profile, now = new Date()): HouseholdRecord {
   return { ownerId, data: JSON.parse(JSON.stringify(profile)), updatedAt: now.toISOString() };
 }
@@ -30,11 +32,13 @@ async function firestore() {
   return { db: fb.db, fs: await import("firebase/firestore") };
 }
 
+/** Writes the household to the owner's Firestore document, replacing what was there. */
 export async function pushProfile(uid: string, profile: Profile): Promise<void> {
   const { db, fs } = await firestore();
   await fs.setDoc(fs.doc(db, "households", uid), toRecord(uid, profile));
 }
 
+/** Reads the owner's household from Firestore, or null if it is missing or invalid. */
 export async function pullProfile(uid: string): Promise<Profile | null> {
   const { db, fs } = await firestore();
   const snap = await fs.getDoc(fs.doc(db, "households", uid));
@@ -59,6 +63,7 @@ export async function startSync(user: Pick<User, "uid">): Promise<void> {
   });
 }
 
+/** Stops pushing changes and cancels any pending push. */
 export function stopSync(): void {
   clearTimeout(timer);
   stop?.();

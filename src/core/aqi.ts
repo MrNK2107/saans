@@ -1,3 +1,4 @@
+/** CPCB National AQI: sub-indices for PM2.5 and PM10 and the category they fall in. */
 import type { Category } from "./types";
 
 /** [concentration low, high, index low, high] bands from the CPCB National AQI (µg/m³). */
@@ -32,7 +33,9 @@ function subIndex(value: number, bands: readonly Band[]): number {
   return Math.round(((iHi - iLo) / (bHi - bLo)) * (v - bLo) + iLo);
 }
 
+/** CPCB sub-index for a PM2.5 concentration in µg/m³. */
 export const pm25ToAqi = (pm25: number) => subIndex(pm25, PM25_BANDS);
+/** CPCB sub-index for a PM10 concentration in µg/m³. */
 export const pm10ToAqi = (pm10: number) => subIndex(pm10, PM10_BANDS);
 
 /** The overall AQI is the worst of the pollutant sub-indices, as CPCB defines it. */
@@ -40,6 +43,7 @@ export function aqiOf(pm25: number, pm10: number): number {
   return Math.max(pm25ToAqi(pm25), pm10ToAqi(pm10));
 }
 
+/** CPCB category for an AQI value, from good (0-50) to severe (above 400). */
 export function categoryOf(aqi: number): Category {
   if (aqi <= 50) return "good";
   if (aqi <= 100) return "satisfactory";

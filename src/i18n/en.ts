@@ -1,3 +1,4 @@
+/** English strings. */
 export const en = {
   "app.name": "Saans",
   "app.tagline": "Breathe easier through Delhi's winter smog",

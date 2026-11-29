@@ -1,3 +1,4 @@
+/** POST /api/plan: builds today's plan for a household from live or sample air data. */
 import { buildPlan } from "@/core/plan";
 import { dayFor, todayInDelhi } from "@/server/air";
 import { readBody, reply, tooMany } from "@/server/guard";

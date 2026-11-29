@@ -1,3 +1,4 @@
+/** Tests for turning zod schemas into the JSON Schema a model accepts. */
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { NarrativeSchema } from "./contracts";

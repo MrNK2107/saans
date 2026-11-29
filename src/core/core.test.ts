@@ -1,3 +1,4 @@
+/** Tests for the decision engine: AQI, exposure model and planner decisions. */
 import { describe, expect, it } from "vitest";
 import { aqiOf, categoryOf, cleanestWindow, pm10ToAqi, pm25ToAqi } from "./aqi";
 import { co2Saved, monthlyCo2Kg } from "./emissions";

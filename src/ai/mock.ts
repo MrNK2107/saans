@@ -1,3 +1,4 @@
+/** A deterministic AI provider for tests, e2e runs and keyless local development. */
 import { applyChange } from "@/core/changes";
 import type { AiProvider } from "./contracts";
 

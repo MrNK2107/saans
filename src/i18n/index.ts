@@ -1,3 +1,4 @@
+/** Typed translation lookup with placeholder filling and English fallback. */
 import type { Lang } from "@/core/types";
 import { en, type Key } from "./en";
 import { hi } from "./hi";

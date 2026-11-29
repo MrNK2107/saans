@@ -1,4 +1,5 @@
 "use client";
+/** Modal side drawer built on the native dialog element. */
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useT } from "../useT";

@@ -1,3 +1,4 @@
+/** Tests for every API route: success, fallback, cache and each rejection status. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dayFor, liveDay, todayInDelhi } from "@/server/air";
 import { DEFAULT_PROFILE } from "@/core/types";

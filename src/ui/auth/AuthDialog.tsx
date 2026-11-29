@@ -1,20 +1,43 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { Key } from "@/i18n";
-import {
-  codeOf,
-  sendReset,
-  signInWithEmail,
-  signInWithGoogle,
-  signUpWithEmail,
-} from "@/store/auth";
+/** The sign-in dialog: a native modal offering Google first, then email and password. */
+import { useEffect, useId, useRef } from "react";
+import type { T } from "@/i18n";
+import { signInWithGoogle } from "@/store/auth";
 import { useT } from "../useT";
-import { EMAIL_PATTERN, MIN_PASSWORD, authErrorKey } from "./errors";
+import { EmailForm } from "./EmailForm";
 import { GoogleLogo } from "./GoogleLogo";
+import { useAuthForm, type AuthForm } from "./useAuthForm";
 
-type Mode = "in" | "up";
-type Note = { kind: "error" | "info"; key: Key; params?: Record<string, string> };
+/** Opens the dialog as a modal once it is in the document. */
+function useShowModal() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = dialog.current;
+    // Guarded because React's dev double-mount runs this twice; showModal() on an open dialog throws.
+    if (el && !el.open) el.showModal();
+    // No close() on cleanup: it would fire onClose and unmount the dialog straight after it opened
+    // in dev. Unmounting removes the element, which dismisses a modal dialog on its own.
+  }, []);
+  return dialog;
+}
+
+/** "Forgot password?" while signing in, and the switch between signing in and signing up. */
+function AuthLinks({ form, t }: { form: AuthForm; t: T }) {
+  const signingIn = form.mode === "in";
+  return (
+    <div className="auth-links">
+      {signingIn && (
+        <button type="button" className="link-button" disabled={form.busy} onClick={form.reset}>
+          {t("auth.forgot")}
+        </button>
+      )}
+      <button type="button" className="link-button" onClick={form.switchMode}>
+        {signingIn ? t("auth.switch.toUp") : t("auth.switch.toIn")}
+      </button>
+    </div>
+  );
+}
 
 /**
  * Sign in or create an account, with Google or an email and password. Mounted only while open, so
@@ -23,94 +46,11 @@ type Note = { kind: "error" | "info"; key: Key; params?: Record<string, string> 
 export function AuthDialog({ onClose }: { onClose: () => void }) {
   const { t, lang } = useT();
   const uid = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const emailField = useRef<HTMLInputElement>(null);
-  const passwordField = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<Mode>("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<Note | null>(null);
-
-  useEffect(() => {
-    const el = dialog.current;
-    // Guarded because React's dev double-mount runs this twice; showModal() on an open dialog throws.
-    if (el && !el.open) el.showModal();
-    // No close() on cleanup: it would fire onClose and unmount the dialog straight after it opened
-    // in dev. Unmounting removes the element, which dismisses a modal dialog on its own.
-  }, []);
-
-  const fail = (error: unknown) => {
-    const key = authErrorKey(codeOf(error));
-    // Name the address Firebase refused, so the fix (adding it to the allowed list) is obvious.
-    const params = key === "auth.err.domain" ? { host: window.location.hostname } : undefined;
-    setNote(key ? { kind: "error", key, params } : null);
-  };
-
-  /** Runs one sign-in step, closing the dialog on success and explaining any failure. */
-  async function attempt(step: () => Promise<void>) {
-    setBusy(true);
-    setNote(null);
-    try {
-      await step();
-      dialog.current?.close();
-    } catch (error) {
-      fail(error);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const address = email.trim();
-    if (!EMAIL_PATTERN.test(address)) {
-      setNote({ kind: "error", key: "auth.err.email" });
-      emailField.current?.focus();
-      return;
-    }
-    if (mode === "up" && password.length < MIN_PASSWORD) {
-      setNote({ kind: "error", key: "auth.err.weak" });
-      passwordField.current?.focus();
-      return;
-    }
-    if (mode === "in" && password.length === 0) {
-      setNote({ kind: "error", key: "auth.err.required" });
-      passwordField.current?.focus();
-      return;
-    }
-    void attempt(() =>
-      mode === "in" ? signInWithEmail(address, password) : signUpWithEmail(address, password),
-    );
-  }
-
-  async function reset() {
-    const address = email.trim();
-    if (!EMAIL_PATTERN.test(address)) {
-      setNote({ kind: "error", key: "auth.err.email" });
-      emailField.current?.focus();
-      return;
-    }
-    setBusy(true);
-    setNote(null);
-    try {
-      await sendReset(address);
-      setNote({ kind: "info", key: "auth.reset.sent", params: { email: address } });
-    } catch (error) {
-      fail(error);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const switchMode = () => {
-    setMode((m) => (m === "in" ? "up" : "in"));
-    setNote(null);
-  };
-  const noteId = `${uid}-note`;
-  const invalidEmail = note?.kind === "error" && note.key === "auth.err.email";
-  const invalidPassword =
-    note?.kind === "error" && (note.key === "auth.err.weak" || note.key === "auth.err.required");
+  const dialog = useShowModal();
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const close = () => dialog.current?.close();
+  const form = useAuthForm({ close, emailRef, passwordRef });
 
   return (
     <dialog
@@ -121,7 +61,7 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       onClick={(e) => {
         // A click on the backdrop lands on the dialog element itself.
-        if (e.target === dialog.current) dialog.current?.close();
+        if (e.target === dialog.current) close();
       }}
     >
       <div className="auth-body">
@@ -131,7 +71,7 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
             type="button"
             className="btn btn-quiet btn-icon"
             aria-label={t("auth.close")}
-            onClick={() => dialog.current?.close()}
+            onClick={close}
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -141,8 +81,8 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           className="btn btn-google"
-          disabled={busy}
-          onClick={() => void attempt(signInWithGoogle)}
+          disabled={form.busy}
+          onClick={() => void form.attempt(signInWithGoogle)}
         >
           <GoogleLogo />
           {t("auth.google")}
@@ -152,61 +92,8 @@ export function AuthDialog({ onClose }: { onClose: () => void }) {
           <span>{t("auth.or")}</span>
         </div>
 
-        <form onSubmit={submit} noValidate>
-          <div className="field">
-            <label htmlFor={`${uid}-email`}>{t("auth.email")}</label>
-            <input
-              id={`${uid}-email`}
-              ref={emailField}
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={invalidEmail}
-              aria-describedby={invalidEmail ? noteId : undefined}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor={`${uid}-password`}>{t("auth.password")}</label>
-            <input
-              id={`${uid}-password`}
-              ref={passwordField}
-              type="password"
-              autoComplete={mode === "in" ? "current-password" : "new-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={invalidPassword}
-              aria-describedby={invalidPassword ? noteId : undefined}
-            />
-            {mode === "up" && <span className="hint">{t("auth.password.hint")}</span>}
-          </div>
-
-          {note && (
-            <p
-              id={noteId}
-              role={note.kind === "error" ? "alert" : "status"}
-              className={note.kind === "error" ? "error" : "notice"}
-            >
-              {t(note.key, note.params)}
-            </p>
-          )}
-
-          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-            {busy ? t("auth.busy") : mode === "in" ? t("auth.mode.in") : t("auth.mode.up")}
-          </button>
-        </form>
-
-        <div className="auth-links">
-          {mode === "in" && (
-            <button type="button" className="link-button" disabled={busy} onClick={reset}>
-              {t("auth.forgot")}
-            </button>
-          )}
-          <button type="button" className="link-button" onClick={switchMode}>
-            {mode === "in" ? t("auth.switch.toUp") : t("auth.switch.toIn")}
-          </button>
-        </div>
+        <EmailForm uid={uid} form={form} t={t} emailRef={emailRef} passwordRef={passwordRef} />
+        <AuthLinks form={form} t={t} />
       </div>
     </dialog>
   );

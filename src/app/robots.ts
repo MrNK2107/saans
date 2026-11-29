@@ -1,3 +1,4 @@
+/** robots.txt for search engines. */
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/ui/site";
 

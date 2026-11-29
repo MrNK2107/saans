@@ -1,4 +1,5 @@
 "use client";
+/** Hook for the current hour in Delhi, safe for server rendering. */
 
 import { useSyncExternalStore } from "react";
 

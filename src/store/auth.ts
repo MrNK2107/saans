@@ -1,3 +1,4 @@
+/** Google and email sign-in through lazily loaded Firebase Auth. */
 import type { User } from "firebase/auth";
 import { getFirebase } from "./firebase";
 
@@ -31,6 +32,7 @@ async function wrap<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Signs in with a Google account in a popup, always showing the account chooser. */
 export const signInWithGoogle = () =>
   wrap(async () => {
     const { auth, mod } = await load();
@@ -39,24 +41,28 @@ export const signInWithGoogle = () =>
     await mod.signInWithPopup(auth, provider);
   });
 
+/** Signs in an existing account with email and password. */
 export const signInWithEmail = (email: string, password: string) =>
   wrap(async () => {
     const { auth, mod } = await load();
     await mod.signInWithEmailAndPassword(auth, email, password);
   });
 
+/** Creates an account with email and password, which also signs it in. */
 export const signUpWithEmail = (email: string, password: string) =>
   wrap(async () => {
     const { auth, mod } = await load();
     await mod.createUserWithEmailAndPassword(auth, email, password);
   });
 
+/** Emails a password-reset link to `email`. */
 export const sendReset = (email: string) =>
   wrap(async () => {
     const { auth, mod } = await load();
     await mod.sendPasswordResetEmail(auth, email);
   });
 
+/** Signs the current user out. */
 export const signOutUser = () =>
   wrap(async () => {
     const { auth, mod } = await load();

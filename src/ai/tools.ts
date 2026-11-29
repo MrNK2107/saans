@@ -1,3 +1,4 @@
+/** The allow-listed household changes the assistant may propose, and their validation. */
 import { z } from "zod";
 import { ChangeSchema, type Change } from "@/core/changes";
 import { COOKING, MODES, PURIFIERS } from "@/core/types";
@@ -32,6 +33,7 @@ const TOOL_SCHEMAS = {
   },
 } as const;
 
+/** Tool declarations sent to the model, each zod schema converted to JSON Schema. */
 export const TOOLS: ToolDeclaration[] = Object.entries(TOOL_SCHEMAS).map(([name, t]) => ({
   name,
   description: t.description,

@@ -1,4 +1,5 @@
 "use client";
+/** Before-and-after smog exposure per person, plus monthly CO2 avoided. */
 
 import { CATEGORY_LABEL } from "@/core/catalog";
 import type { Outcome as OutcomeData, Plan } from "@/core/plan";

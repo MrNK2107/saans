@@ -1,3 +1,4 @@
+/** Builds the day's plan: hourly air, ranked actions, and the combined effect for each persona. */
 import {
   careActions,
   commuteAction,
@@ -12,18 +13,13 @@ import {
   type Context,
 } from "./actions";
 import { aqiOf, categoryOf, categoryOfPm25 } from "./aqi";
-import {
-  baselineBehaviour,
-  exposure,
-  reduction,
-  type Behaviour,
-  type Exposure,
-  type PersonaId,
-} from "./exposure";
+import { baselineBehaviour, exposure, reduction, type Exposure, type PersonaId } from "./exposure";
 import { grapStage, type GrapStage } from "./grap";
 import { findLocality } from "./localities";
+import { contextOf, mean, recommended, worstThree } from "./plan-inputs";
 import type { Category, Day, Profile } from "./types";
 
+/** Air quality for one hour of the day. */
 export interface HourlyPoint {
   hour: number;
   pm25: number;
@@ -31,6 +27,7 @@ export interface HourlyPoint {
   category: Category;
 }
 
+/** How one persona's day changes when the plan is followed. */
 export interface Outcome {
   persona: PersonaId;
   before: Exposure;
@@ -41,6 +38,7 @@ export interface Outcome {
   afterCategory: Category;
 }
 
+/** Everything the app shows for one household on one day. */
 export interface Plan {
   date: string;
   source: Day["source"];
@@ -59,85 +57,29 @@ export interface Plan {
   actions: Action[];
 }
 
-const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
+/** Builders whose benefit the exposure model can measure, ranked together by impact. */
+const MEASURED = [
+  windowsAction,
+  purifierAction,
+  maskAction,
+  exerciseAction,
+  hoodAction,
+  fuelAction,
+];
 
-function contextOf(profile: Profile, day: Day): Context {
-  const { members, conditions, commute } = profile;
-  const vulnerable =
-    members.infants + members.seniors + members.children > 0 || conditions.length > 0;
-  const commutes = commute.mode !== "wfh" && commute.daysPerWeek > 0 && members.adults > 0;
-  const personas: PersonaId[] = [];
-  if (commutes) personas.push("commuter");
-  if (vulnerable || !commutes) personas.push("homebody");
-  const home: PersonaId = personas.includes("homebody") ? "homebody" : "commuter";
-  const mover: PersonaId = commutes ? "commuter" : "homebody";
-  return {
-    profile,
-    day,
-    personas,
-    home,
-    mover,
-    meanAqi: aqiOf(mean(day.pm25), mean(day.pm10)),
-    sensitive: vulnerable,
-  };
-}
-
-/** Every recommended behaviour applied together, so the plan can state its combined effect. */
-function recommended(profile: Profile, actions: Action[]): Behaviour {
-  const b = baselineBehaviour(profile);
-  for (const a of actions) {
-    if (a.id === "purifier") b.purifier = "good";
-    if (a.id === "windows")
-      b.windows = a.params.when === "closed" ? "closed" : { openHour: Number(a.params.when) };
-    if (a.id === "mask") b.mask = "n95";
-    if (a.id === "exercise")
-      b.exerciseHour = typeof a.params.when === "number" ? a.params.when : null;
-    if (a.id === "hood") b.rangeHood = true;
-    if (a.id === "cooking_fuel") b.cooking = a.params.to as Behaviour["cooking"];
-  }
-  return b;
-}
-
-function worstThree(pm25: readonly number[]): number[] {
-  return pm25
-    .map((v, h) => ({ v, h }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 3)
-    .map((x) => x.h)
-    .sort((a, b) => a - b);
-}
-
-export function buildPlan(profile: Profile, day: Day): Plan {
-  const c = contextOf(profile, day);
-  const hourly = day.pm25.map((pm25, hour) => {
-    const aqi = aqiOf(pm25, day.pm10[hour] ?? 0);
-    return { hour, pm25, aqi, category: categoryOf(aqi) };
-  });
-  const worst = worstThree(day.pm25);
-  const peak = worst.join(", ");
-
-  const measured = [
-    windowsAction,
-    purifierAction,
-    maskAction,
-    exerciseAction,
-    hoodAction,
-    fuelAction,
-  ]
-    .map((make) => make(c))
+/** The measured actions that clear the bar, largest impact first. */
+function measuredActions(c: Context): Action[] {
+  return MEASURED.map((make) => make(c))
     .filter((a): a is Action => a !== null)
     .sort((a, b) => (b.impactPct ?? 0) - (a.impactPct ?? 0));
-  const commute = commuteAction(c);
-  const actions = [
-    ...careActions(c, peak),
-    ...measured,
-    ...(commute ? [commute] : []),
-    ...communityActions(c),
-  ];
+}
 
+/** Before-and-after exposure for each persona when every measured action is followed. */
+function outcomesOf(c: Context, measured: Action[]): Outcome[] {
+  const { profile, day } = c;
   const base = baselineBehaviour(profile);
   const plan = recommended(profile, measured);
-  const outcomes = c.personas.map((persona): Outcome => {
+  return c.personas.map((persona): Outcome => {
     const before = exposure(day, profile, base, persona);
     const after = exposure(day, profile, plan, persona);
     return {
@@ -149,22 +91,49 @@ export function buildPlan(profile: Profile, day: Day): Plan {
       afterCategory: categoryOfPm25(after.meanConc),
     };
   });
+}
 
-  const meanPm25 = Math.round(mean(day.pm25));
+/** Hourly PM2.5 with its AQI and category. */
+function hourlyOf(day: Day): HourlyPoint[] {
+  return day.pm25.map((pm25, hour) => {
+    const aqi = aqiOf(pm25, day.pm10[hour] ?? 0);
+    return { hour, pm25, aqi, category: categoryOf(aqi) };
+  });
+}
+
+/** Start of the cleanest daytime hour (09:00 to 17:00). */
+function cleanestDaytimeHour(pm25: readonly number[]): number {
+  const daytime = pm25.slice(9, 18);
+  return 9 + daytime.indexOf(Math.min(...daytime));
+}
+
+/** The full plan for one household on one day. */
+export function buildPlan(profile: Profile, day: Day): Plan {
+  const c = contextOf(profile, day);
+  const hourly = hourlyOf(day);
+  const worst = worstThree(day.pm25);
+  const measured = measuredActions(c);
+  const commute = commuteAction(c);
+  const actions = [
+    ...careActions(c, worst.join(", ")),
+    ...measured,
+    ...(commute ? [commute] : []),
+    ...communityActions(c),
+  ];
   return {
     date: day.date,
     source: day.source,
     locality: findLocality(profile.locality)?.name ?? profile.locality,
     hourly,
-    meanPm25,
+    meanPm25: Math.round(mean(day.pm25)),
     meanAqi: c.meanAqi,
     peakAqi: Math.max(...hourly.map((h) => h.aqi)),
     category: categoryOf(c.meanAqi),
     grap: grapStage(c.meanAqi),
     sensitive: c.sensitive,
-    cleanestHour: 9 + day.pm25.slice(9, 18).indexOf(Math.min(...day.pm25.slice(9, 18))),
+    cleanestHour: cleanestDaytimeHour(day.pm25),
     worstHours: worst,
-    outcomes,
+    outcomes: outcomesOf(c, measured),
     actions,
   };
 }

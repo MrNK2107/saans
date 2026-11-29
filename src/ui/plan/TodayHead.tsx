@@ -1,4 +1,5 @@
 "use client";
+/** Plan heading with today's date and the day's AQI verdict. */
 
 import { CATEGORY_LABEL } from "@/core/catalog";
 import type { Plan } from "@/core/plan";

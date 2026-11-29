@@ -48,15 +48,17 @@ The decisions come from user context, not a template. Examples from the test sui
 
 ## How it works
 
-1. **Tell it about your home** (area, who lives there, health conditions, commute, kitchen, purifier). It
-   stays on your device unless you choose to sign in, with Google or an email and password, to keep it
-   across devices.
+1. **Three quick questions:** your area, who is at home and how you travel. Everything else (health
+   conditions, kitchen, purifier) can be refined later in the household drawer. It stays on your device unless
+   you choose to sign in, with Google or an email and password, to keep it across devices.
 2. **`/api/plan`** fetches the hourly air model for your neighbourhood, builds the plan and returns it in well
    under a second. If live data is unreachable it uses a clearly labelled typical winter day.
-3. **The page shows** the air now (an accessible chart with a table behind it), **what your choices change**
-   (before and after for the person who travels and the person who stays home), and **do this today**, grouped
-   as routine, indoor air, greener travel and, for committees, community actions. Each card carries its impact
-   as a chip such as "about 59% less PM2.5 breathed in a day" or "51.6 kg less CO2 a month" (a 10 km car commute moved to the metro).
+3. **One Today screen** shows the air right now, the day cut into **eight three-hour bands** (Sleep, Best,
+   Careful, Stay in) so you can see the best time to go out, **what your choices change** (before and after
+   for the person who travels and the person who stays home), and **do this today**: routine, indoor air,
+   greener travel and, for committees, community actions. Each card carries its impact as a chip such as
+   "about 59% less PM2.5 breathed in a day" or "51.6 kg less CO2 a month" (a 10 km car commute moved to the
+   metro).
 4. **`/api/narrate`** runs in parallel and brings in the model's headline, ordering and per-household reasons
    when it is ready. The plan never waits for it.
 5. **Ask Saans** takes questions in plain language and proposes changes ("get a purifier", "go by metro").
@@ -83,14 +85,14 @@ most:
 
 ## Evaluation criteria, with proof
 
-| Criterion             | Implementation and proof                                                                                                                                                                                                                                 | Docs                                                                  |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Code quality**      | Next.js 16, strict TypeScript (`noUncheckedIndexedAccess`), zero `any`/`@ts-ignore`, ESLint with no warnings allowed, Prettier. A pure `core/` layer with no framework or AI imports; one `AiProvider` contract with Gemini, Ollama and mock behind it.  | [ARCHITECTURE](docs/ARCHITECTURE.md), [CONTRIBUTING](CONTRIBUTING.md) |
-| **Security**          | Nonce CSP with `strict-dynamic`, zod validation and size caps on every route, per-client rate limits, server-only keys, fenced and escaped prompts, schema-checked model output, allow-listed and approval-gated tool calls, owner-only Firestore rules. | [SECURITY](SECURITY.md)                                               |
-| **Efficiency**        | The plan is computed in code and returns without waiting for any model; air data is cached 15 min and narratives 20 min; Firebase loads lazily; charts are plain SVG; no animation or 3D libraries; a small dependency set.                              | [ARCHITECTURE](docs/ARCHITECTURE.md)                                  |
-| **Testing**           | 132 unit, component and API tests (91% statement coverage), 4 Firestore-rules tests on the emulator, 33 end-to-end tests on desktop and Pixel 7 (flows, axe audits, CSP). Deterministic mock AI and sample air data; no network needed.                  | [TESTING](docs/TESTING.md)                                            |
-| **Accessibility**     | WCAG 2.2 AA audited by axe in CI, in English and Hindi, on desktop and phone. Colour never the only signal, a text table behind the chart, `lang` on Hindi, 44px targets, skip link, reduced motion, dark mode, print styles.                            | [ACCESSIBILITY](docs/ACCESSIBILITY.md)                                |
-| **Problem alignment** | Low-emission daily routines, indoor air hacks and sustainable alternatives, tailored to location and lifestyle, for families and communities, with the **direct impact of each choice** computed and shown.                                              | [PRODUCT](PRODUCT.md), [MODEL](docs/MODEL.md)                         |
+| Criterion             | Implementation and proof                                                                                                                                                                                                                                                           | Docs                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Code quality**      | Strict TypeScript, zero `any`/casts/`!`, ESLint limits (150-line modules, 60-line functions, complexity 10) with no warnings allowed, a header and doc comment on every module and export, and layer boundaries checked by a test. A pure `core/` with no framework or AI imports. | [CODE_QUALITY](CODE_QUALITY.md), [ARCHITECTURE](docs/ARCHITECTURE.md) |
+| **Security**          | Nonce CSP with `strict-dynamic`, zod validation and size caps on every route, per-client rate limits, server-only keys, fenced and escaped prompts, schema-checked model output, allow-listed and approval-gated tool calls, owner-only Firestore rules.                           | [SECURITY](SECURITY.md)                                               |
+| **Efficiency**        | The plan is computed in code and returns without waiting for any model; air data is cached 15 min and narratives 20 min in bounded caches; Firebase loads lazily; charts are plain SVG; a small dependency set.                                                                    | [EFFICIENCY](EFFICIENCY.md)                                           |
+| **Testing**           | 173 unit, component and API tests, Firestore-rules tests on the emulator, 46 end-to-end runs on desktop and Pixel 7 (flows, axe audits, CSP). Deterministic mock AI and sample air data; no network needed.                                                                        | [TESTING](TESTING.md)                                                 |
+| **Accessibility**     | WCAG 2.2 AA audited by axe in CI, in English and Hindi, on desktop and phone. Colour never the only signal, a text table behind the chart, `lang` on Hindi, 44px targets, skip link, reduced motion, dark mode, print styles.                                                      | [ACCESSIBILITY](ACCESSIBILITY.md)                                     |
+| **Problem alignment** | Low-emission daily routines, indoor air hacks and sustainable alternatives, tailored to location and lifestyle, for families and communities, with the **direct impact of each choice** computed and shown. Every requirement is traced to code and tests.                         | [PROBLEM_ALIGNMENT](PROBLEM_ALIGNMENT.md), [MODEL](docs/MODEL.md)     |
 
 ## Run it
 

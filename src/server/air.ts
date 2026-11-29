@@ -1,3 +1,4 @@
+/** Fetches and validates today's hourly air for a neighbourhood, cached, with a sample-day fallback. */
 import { z } from "zod";
 import { findLocality } from "@/core/localities";
 import { sampleDay } from "@/core/sample";

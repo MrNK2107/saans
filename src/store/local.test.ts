@@ -1,3 +1,4 @@
+/** Tests for validated local persistence. */
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_PROFILE } from "@/core/types";
 import { fromRecord, toRecord } from "./cloud";

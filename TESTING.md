@@ -7,7 +7,7 @@
 | End-to-end and accessibility | `npm run test:e2e`                          | Real browser on desktop and Pixel 7: the full flows, axe WCAG 2.2 AA audits, CSP and headers, no sideways scrolling                                                             |
 | Static checks                | `npm run lint`, `typecheck`, `format:check` | ESLint with zero warnings allowed, strict TypeScript, Prettier                                                                                                                  |
 
-All of these run in [CI](../.github/workflows/ci.yml) on every push.
+All of these run in [CI](.github/workflows/ci.yml) on every push.
 
 ## What the tests protect
 
@@ -22,7 +22,7 @@ All of these run in [CI](../.github/workflows/ci.yml) on every push.
   model invents are removed from its ordering; a malformed answer becomes a clear, safe error; prompt data
   cannot close its fence.
 - **Everything degrades.** No AI configured, AI unreachable, air data down, storage blocked: each has a test.
-- **Repository hygiene** ([`hygiene.test.ts`](../src/quality/hygiene.test.ts)) fails on `any`,
+- **Repository hygiene** ([`hygiene.test.ts`](src/quality/hygiene.test.ts)) fails on `any`,
   `@ts-ignore`, console output, `eval`, inline styles, `dangerouslySetInnerHTML`, a key read outside the
   server, a key-shaped string anywhere in the tree, a missing required document, or an oversized source tree.
 - **Language parity.** English and Hindi dictionaries must have identical keys and placeholders, and every

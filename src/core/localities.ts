@@ -1,3 +1,4 @@
+/** Delhi-NCR neighbourhoods and the grid points used to fetch their air. */
 export interface Locality {
   id: string;
   name: string;
@@ -31,6 +32,7 @@ export const LOCALITIES: readonly Locality[] = [
   { id: "wazirpur", name: "Wazirpur", lat: 28.699, lon: 77.165 },
 ];
 
+/** The locality with this id, or undefined if it is not in the list. */
 export function findLocality(id: string): Locality | undefined {
   return LOCALITIES.find((l) => l.id === id);
 }

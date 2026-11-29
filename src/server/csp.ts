@@ -1,3 +1,4 @@
+/** Builds the per-request nonce Content Security Policy. */
 interface PolicyOptions {
   dev: boolean;
   /** Firebase Auth domain; its sign-in helper page is loaded in an iframe. */

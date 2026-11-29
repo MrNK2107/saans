@@ -1,4 +1,5 @@
 "use client";
+/** Site header with logo, language switch and sign-in. */
 
 import Link from "next/link";
 import { useEffect } from "react";
@@ -16,6 +17,7 @@ function LangSync() {
   return null;
 }
 
+/** Header with the home link, the English/Hindi switch and the account button. */
 export function Header() {
   const { t } = useT();
   const [profile] = useProfile();

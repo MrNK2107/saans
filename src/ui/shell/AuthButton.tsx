@@ -1,4 +1,5 @@
 "use client";
+/** Header sign-in button that loads Firebase only when someone uses it. */
 
 import type { User } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";

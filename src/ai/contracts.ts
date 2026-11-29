@@ -1,15 +1,19 @@
+/** The zod contracts every AI engine must honour: chat turns, sources, narratives and replies. */
 import { z } from "zod";
 import { ACTION_IDS } from "@/core/actions";
 import { ChangeSchema, type Change } from "@/core/changes";
 import type { Plan } from "@/core/plan";
 import type { Profile } from "@/core/types";
 
+/** One chat message from the person or the assistant, capped at 1,500 characters. */
 export const TurnSchema = z.object({
   role: z.enum(["user", "assistant"]),
   text: z.string().trim().min(1).max(1500),
 });
+/** A validated chat message. */
 export type Turn = z.infer<typeof TurnSchema>;
 
+/** A web page a grounded answer drew on. */
 export interface Source {
   url: string;
   title: string;
@@ -23,8 +27,10 @@ export const NarrativeSchema = z.object({
     .array(z.object({ id: z.enum(ACTION_IDS), reason: z.string().trim().min(1).max(240) }))
     .max(6),
 });
+/** The model's validated headline, summary and ranked action reasons. */
 export type Narrative = z.infer<typeof NarrativeSchema>;
 
+/** Which backend answered: hosted Gemini, a local Ollama model, or the offline mock. */
 export type ProviderName = "gemini" | "ollama" | "mock";
 
 /** What the app asks of an AI model, whichever model it is. */
@@ -38,12 +44,14 @@ export interface AiProvider {
   ): Promise<{ reply: string; changes: Change[] }>;
 }
 
+/** A tool offered to the model, with its parameters as JSON Schema. */
 export interface ToolDeclaration {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
 }
 
+/** A tool call exactly as the model returned it, before validation. */
 export interface RawCall {
   name?: string;
   args?: unknown;
@@ -73,6 +81,7 @@ export class AiUnavailable extends Error {
   override name = "AiUnavailable";
 }
 
+/** Parses a model's JSON reply, throwing AiUnavailable when it is not valid JSON. */
 export function parseJsonText(text: string | undefined): unknown {
   try {
     return JSON.parse(text ?? "");

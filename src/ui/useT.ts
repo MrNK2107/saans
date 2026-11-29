@@ -1,4 +1,5 @@
 "use client";
+/** Hook for the active language and its translate function. */
 
 import { useMemo } from "react";
 import { translator, type T } from "@/i18n";

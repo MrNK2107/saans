@@ -1,7 +1,9 @@
 "use client";
+/** Hook that runs a request when its key changes and keeps the matching answer. */
 
 import { useEffect, useState } from "react";
 
+/** A finished request tagged with the key it answers: its data or an error message. */
 export type Result<T> = { key: string; data: T } | { key: string; error: string };
 
 /** Runs `load` whenever `key` changes, keeping the latest answer tagged with the key it answers. */

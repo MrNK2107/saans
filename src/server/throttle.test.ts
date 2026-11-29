@@ -1,3 +1,4 @@
+/** Tests for the per-client rate limiter. */
 import { describe, expect, it } from "vitest";
 import { createThrottle, ipOf } from "./throttle";
 

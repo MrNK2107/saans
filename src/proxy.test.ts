@@ -1,3 +1,4 @@
+/** Checks that the proxy attaches a CSP with a fresh nonce to each page response. */
 // @vitest-environment node
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";

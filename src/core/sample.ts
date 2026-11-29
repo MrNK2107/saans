@@ -1,3 +1,4 @@
+/** A typical winter day used, clearly labelled, when live air data is unavailable. */
 import type { Day } from "./types";
 
 /**

@@ -4,7 +4,7 @@ Target: **WCAG 2.2 AA**, verified automatically and by hand.
 
 ## Automated
 
-[`e2e/a11y.spec.ts`](../e2e/a11y.spec.ts) runs axe-core (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`,
+[`e2e/a11y.spec.ts`](e2e/a11y.spec.ts) runs axe-core (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`,
 `wcag22aa`) in CI on desktop Chrome and a Pixel 7 profile against:
 
 - the landing page in English and in Hindi

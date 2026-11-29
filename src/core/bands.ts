@@ -1,3 +1,4 @@
+/** Cuts the day into eight three-hour bands and labels each Sleep, Best, Careful or Stay in. */
 import type { Action } from "./actions";
 import type { HourlyPoint } from "./plan";
 import { CATEGORIES, type Category } from "./types";
@@ -5,6 +6,7 @@ import { CATEGORIES, type Category } from "./types";
 /** What a household should do in a three-hour stretch of the day. */
 export type BandKind = "stay_in" | "careful" | "best" | "sleep";
 
+/** One three-hour stretch of the day with its label, mean AQI and worst hourly category. */
 export interface Band {
   /** 0 to 7. */
   index: number;
@@ -15,6 +17,7 @@ export interface Band {
   category: Category;
 }
 
+/** Length of each band in hours. */
 export const BAND_HOURS = 3;
 const POOR = CATEGORIES.indexOf("poor");
 

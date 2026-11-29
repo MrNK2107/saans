@@ -1,3 +1,4 @@
+/** Shared assistant logic: turns any model Engine into the app's narrate-and-converse AI provider. */
 import { z } from "zod";
 import type { Change } from "@/core/changes";
 import type { Plan } from "@/core/plan";
@@ -19,17 +20,26 @@ const ReplySchema = z.object({ reply: z.string().trim().min(1).max(900) });
 const REPLY_JSON = forModel(ReplySchema);
 const DEFAULT_REPLY = "Here is what I would change.";
 
+/** Everything the follow-up reply request needs to know about the conversation. */
+interface ReplyContext {
+  engine: Engine;
+  profile: Profile;
+  plan: Plan;
+  history: Turn[];
+  changes: Change[];
+}
+
 /**
  * Models often answer a "can you set this up?" question with a tool call and no words. This asks for
  * the written answer separately, so the person always gets advice and not only a button.
  */
-async function writeReply(
-  engine: Engine,
-  profile: Profile,
-  plan: Plan,
-  history: Turn[],
-  changes: Change[],
-): Promise<string> {
+async function writeReply({
+  engine,
+  profile,
+  plan,
+  history,
+  changes,
+}: ReplyContext): Promise<string> {
   try {
     const raw = await engine.json({
       system: CONVERSE_SYSTEM,
@@ -90,7 +100,8 @@ export function createAssistant(engine: Engine): AiProvider {
       const changes = parseCalls(res.calls);
       const spoken = res.text.trim();
       const reply =
-        spoken || (changes.length ? await writeReply(engine, profile, plan, history, changes) : "");
+        spoken ||
+        (changes.length ? await writeReply({ engine, profile, plan, history, changes }) : "");
       if (!reply)
         throw new AiUnavailable("The assistant had no answer. Please try asking another way.");
       return { reply, changes };

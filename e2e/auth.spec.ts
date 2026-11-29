@@ -1,9 +1,10 @@
-import { expect, test } from "@playwright/test";
+/** End-to-end checks of the sign-in dialog: its options, validation messages and accessibility. */
+import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./helpers";
 
 test.use({ reducedMotion: "reduce" });
 
-const openDialog = async (page: import("@playwright/test").Page) => {
+const openDialog = async (page: Page) => {
   await page.goto("/plan");
   await page.getByRole("button", { name: "Sign in" }).click();
   const dialog = page.getByRole("dialog", { name: "Sign in to keep your household" });

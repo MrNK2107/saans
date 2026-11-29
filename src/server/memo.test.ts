@@ -1,3 +1,4 @@
+/** Tests for the bounded expiring cache. */
 import { describe, expect, it } from "vitest";
 import { createMemo } from "./memo";
 

@@ -1,4 +1,5 @@
 "use client";
+/** Bottom tab bar for phone navigation between plan sections. */
 
 import { useT } from "../useT";
 

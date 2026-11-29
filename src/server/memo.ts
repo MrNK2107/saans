@@ -1,3 +1,4 @@
+/** A bounded in-memory cache with expiry for air data and model answers. */
 interface MemoOptions {
   ttlMs: number;
   max: number;

@@ -1,3 +1,4 @@
+/** POST /api/narrate: the model's headline, ordering and reasons for a computed plan. */
 import { AiUnavailable, pickProvider, type Narrative } from "@/ai/provider";
 import { buildPlan } from "@/core/plan";
 import { dayFor, todayInDelhi } from "@/server/air";

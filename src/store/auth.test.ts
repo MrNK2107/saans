@@ -1,3 +1,4 @@
+/** Tests for sign-in error handling. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mod = vi.hoisted(() => {

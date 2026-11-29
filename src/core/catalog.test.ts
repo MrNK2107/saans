@@ -1,3 +1,4 @@
+/** Tests for the advice catalogue, impact chips and household changes. */
 import { describe, expect, it } from "vitest";
 import { ACTION_IDS, type Action } from "./actions";
 import { CATEGORY_LABEL, GRAP_LABEL, describeAction, impactChips } from "./catalog";
@@ -98,7 +99,8 @@ describe("changes", () => {
   it("keeps the commute consistent when switching to or from working at home", () => {
     const wfh = applyChange(DEFAULT_PROFILE, { op: "set_commute_mode", mode: "wfh" });
     expect(wfh?.commute).toMatchObject({ mode: "wfh", daysPerWeek: 0 });
-    const back = applyChange(wfh!, { op: "set_commute_mode", mode: "metro" });
+    if (!wfh) throw new Error("switching to working from home should give a valid profile");
+    const back = applyChange(wfh, { op: "set_commute_mode", mode: "metro" });
     expect(back?.commute).toMatchObject({ mode: "metro", daysPerWeek: 5 });
   });
 

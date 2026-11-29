@@ -1,3 +1,4 @@
+/** Root layout: fonts, metadata, CSP nonce and the shared page shell. */
 import type { Metadata, Viewport } from "next";
 import { Mukta, Teko } from "next/font/google";
 import { headers } from "next/headers";

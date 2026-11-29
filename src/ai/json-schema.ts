@@ -1,3 +1,4 @@
+/** Converts zod schemas into the JSON Schema dialect model APIs accept. */
 import { z } from "zod";
 
 /**

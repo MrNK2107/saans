@@ -1,3 +1,4 @@
+/** Hindi strings, with keys and placeholders identical to English. */
 import type { Dict } from "./en";
 
 export const hi: Record<keyof Dict, string> = {

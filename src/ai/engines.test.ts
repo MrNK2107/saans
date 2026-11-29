@@ -1,9 +1,16 @@
+/** Tests for the Gemini and Ollama engines and for choosing a provider from the environment. */
 import { describe, expect, it, vi } from "vitest";
 import { geminiEngine } from "./gemini";
 import { ollamaEngine } from "./ollama";
 import { AiUnavailable, pickProvider } from "./provider";
 
 const req = { system: "s", prompt: "p", schema: { type: "object" }, temperature: 0.2 };
+
+/** Fails the test loudly when a value it relies on is missing, instead of asserting it exists. */
+function must<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error("expected a value");
+  return value;
+}
 
 describe("geminiEngine", () => {
   it("moves to the next model when one is overloaded", async () => {
@@ -45,7 +52,7 @@ describe("geminiEngine", () => {
       text: "ok",
       calls: [{ name: "toggleTask", args: { id: "t1" } }],
     });
-    expect((await engine.grounded!({ prompt: "p" })).sources).toEqual([
+    expect((await must(engine.grounded)({ prompt: "p" })).sources).toEqual([
       { url: "https://a.in/x", title: "A" },
     ]);
   });
@@ -59,7 +66,7 @@ describe("ollamaEngine", () => {
     const fetcher = ok({ content: '{"a":1}' });
     const engine = ollamaEngine({ url: "http://o", model: "gemma4:latest", fetcher });
     expect(await engine.json(req)).toEqual({ a: 1 });
-    const body = JSON.parse(fetcher.mock.calls[0]![1].body);
+    const body = JSON.parse(must(fetcher.mock.calls[0])[1].body);
     expect(body).toMatchObject({
       model: "gemma4:latest",
       stream: false,

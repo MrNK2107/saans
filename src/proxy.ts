@@ -1,3 +1,4 @@
+/** Next.js proxy that gives every page request a per-request CSP nonce. */
 import { NextResponse, type NextRequest } from "next/server";
 import { buildPolicy } from "@/server/csp";
 
@@ -18,6 +19,7 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+/** Runs the proxy on page requests only, skipping API routes, static files and router prefetches. */
 export const config = {
   matcher: [
     {

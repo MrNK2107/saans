@@ -1,4 +1,5 @@
 "use client";
+/** Route error boundary with a plain-language retry. */
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (

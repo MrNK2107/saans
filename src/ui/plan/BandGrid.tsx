@@ -1,4 +1,5 @@
 "use client";
+/** The day's eight three-hour bands, each named and shown with its mean AQI. */
 
 import { BAND_HOURS, type Band } from "@/core/bands";
 import { useT } from "../useT";

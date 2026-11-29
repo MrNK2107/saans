@@ -1,9 +1,10 @@
+/** Tests for the shared assistant: prompts, tool parsing, narration, conversation and key rotation. */
 import { describe, expect, it, vi } from "vitest";
 import { buildPlan } from "@/core/plan";
 import { sampleDay } from "@/core/sample";
 import { DEFAULT_PROFILE } from "@/core/types";
 import { createAssistant, cleanNarrative } from "./assistant";
-import { AiUnavailable, type Engine } from "./contracts";
+import { AiUnavailable, type Engine, type Turn } from "./contracts";
 import { keysFromEnv, rotating } from "./gemini";
 import { fence, narratePrompt, planFacts } from "./prompts";
 import { mockProvider } from "./mock";
@@ -11,6 +12,12 @@ import { TOOLS, parseCalls } from "./tools";
 
 const profile = DEFAULT_PROFILE;
 const plan = buildPlan(profile, sampleDay("2026-11-17", 220));
+
+/** Fails the test loudly when a value it relies on is missing, instead of asserting it exists. */
+function must<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error("expected a value");
+  return value;
+}
 
 const engine = (over: Partial<Engine> = {}): Engine => ({
   name: "ollama",
@@ -59,7 +66,7 @@ describe("tools", () => {
 
 describe("createAssistant", () => {
   it("returns a narrative restricted to actions that exist in the plan", async () => {
-    const real = plan.actions[0]!.id;
+    const real = must(plan.actions[0]).id;
     const ai = createAssistant(
       engine({
         json: vi.fn().mockResolvedValue({
@@ -92,8 +99,8 @@ describe("createAssistant", () => {
       { role: "user", text: "what about a purifier?" },
     ]);
     expect(out.changes).toEqual([{ op: "set_purifier", level: "good" }]);
-    const history = tools.mock.calls[0]![0].history as { text: string }[];
-    expect(history[0]!.text).toContain("<household>");
+    const history: Turn[] = must(tools.mock.calls[0])[0].history;
+    expect(must(history[0]).text).toContain("<household>");
   });
 
   it("asks for the written answer when the model only called a tool", async () => {
@@ -110,7 +117,7 @@ describe("createAssistant", () => {
     const out = await ai.converse(profile, plan, [{ role: "user", text: "help" }]);
     expect(out.reply).toBe("A purifier helps an asthmatic parent most.");
     expect(out.changes).toHaveLength(1);
-    expect(json.mock.calls[0]![0].prompt).toContain("<conversation>");
+    expect(must(json.mock.calls[0])[0].prompt).toContain("<conversation>");
   });
 
   it("falls back to a plain sentence if the follow-up answer fails, and errors when there is nothing", async () => {

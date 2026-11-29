@@ -1,3 +1,4 @@
+/** Ollama engine: runs the same assistant contract against a local open model. */
 import { AiUnavailable, parseJsonText, type Engine } from "./contracts";
 
 interface OllamaOptions {

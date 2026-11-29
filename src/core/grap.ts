@@ -5,6 +5,7 @@
  */
 export type GrapStage = 0 | 1 | 2 | 3 | 4;
 
+/** GRAP stage (0 for none, 1 to 4 for I to IV) whose AQI band contains `aqi`. */
 export function grapStage(aqi: number): GrapStage {
   if (aqi > 450) return 4;
   if (aqi > 400) return 3;

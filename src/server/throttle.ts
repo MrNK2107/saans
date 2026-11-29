@@ -1,3 +1,4 @@
+/** Per-client fixed-window rate limiting for the API routes. */
 interface ThrottleOptions {
   limit: number;
   windowMs: number;
@@ -6,6 +7,7 @@ interface ThrottleOptions {
   now?: () => number;
 }
 
+/** Whether a request may proceed and, if not, how many seconds until it may retry. */
 export type ThrottleResult = { ok: true } | { ok: false; retryAfter: number };
 
 /**

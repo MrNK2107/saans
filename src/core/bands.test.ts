@@ -1,3 +1,4 @@
+/** Tests for cutting the day into eight three-hour bands. */
 import { describe, expect, it } from "vitest";
 import type { Action } from "./actions";
 import { actionHour, bandAt, buildBands } from "./bands";

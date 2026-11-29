@@ -1,3 +1,4 @@
+/** Saves and loads the household in localStorage, validated on every read. */
 import { useSyncExternalStore } from "react";
 import { DEFAULT_PROFILE, ProfileSchema, type Profile } from "@/core/types";
 
@@ -18,6 +19,7 @@ export function loadProfile(
   }
 }
 
+/** Saves the household and notifies listeners; a storage failure only means it isn't remembered. */
 export function saveProfile(
   profile: Profile,
   storage: Pick<Storage, "setItem"> | undefined = safeStorage(),
@@ -30,6 +32,7 @@ export function saveProfile(
   listeners.forEach((l) => l());
 }
 
+/** Whether a household has been saved on this device. */
 export function hasSavedProfile(
   storage: Pick<Storage, "getItem"> | undefined = safeStorage(),
 ): boolean {

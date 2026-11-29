@@ -1,3 +1,4 @@
+/** Lazy Firebase initialisation, loaded only when sign-in is used. */
 import type { FirebaseApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
 import type { Firestore } from "firebase/firestore";
@@ -13,6 +14,7 @@ const config = {
 /** Sign-in and sync are offered only when Firebase is configured. */
 export const firebaseEnabled = Boolean(config.apiKey && config.projectId && config.appId);
 
+/** The initialised Firebase app with its Auth and Firestore instances. */
 export interface FirebaseHandles {
   app: FirebaseApp;
   auth: Auth;

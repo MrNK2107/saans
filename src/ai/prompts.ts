@@ -1,3 +1,4 @@
+/** Builds model prompts from finished plan facts, fenced and escaped against injection. */
 import type { Plan } from "@/core/plan";
 import type { Lang, Profile } from "@/core/types";
 
@@ -43,6 +44,7 @@ export function planFacts(plan: Plan) {
   };
 }
 
+/** The household as the model sees it; the household count is sent only for community plans. */
 export function householdFacts(p: Profile) {
   return {
     audience: p.audience,
@@ -62,16 +64,20 @@ const RULES =
   "low-cost actions first; be honest that individual action cannot clean the city's air, but it does change " +
   "what this household breathes.";
 
+/** System prompt for the narrative: headline, summary and up to five ranked actions with reasons. */
 export const NARRATE_SYSTEM = `${RULES}
 Write a headline and a short summary of today's air for this household, then pick up to five actions from <facts>.actions (by id) in the order that will help most, and give each a one-sentence reason that refers to this household's own circumstances. ${UNTRUSTED}`;
 
+/** The narrate prompt: the reply language plus the fenced household and plan facts. */
 export function narratePrompt(profile: Profile, plan: Plan): string {
   return `Write everything in ${LANGUAGE[profile.language]}.\n\n${fence("household", householdFacts(profile))}\n${fence("facts", planFacts(plan))}`;
 }
 
+/** System prompt for chat: short grounded answers, with tool calls for household changes. */
 export const CONVERSE_SYSTEM = `${RULES}
 Answer the person's questions about their air, health precautions and routine, in the language they write in. When they want to change something about the household (commute, purifier, cooking fuel, hood, outdoor exercise, area), call the matching tool as well as answering; the person approves each change and the app recomputes the impact. Always write a short written answer to the question itself, even when you call a tool, using the household's own circumstances and the numbers in <facts>. Keep replies under 120 words. ${UNTRUSTED}`;
 
+/** The fenced household and plan facts that open every chat request. */
 export function converseContext(profile: Profile, plan: Plan): string {
   return `${fence("household", householdFacts(profile))}\n${fence("facts", planFacts(plan))}`;
 }

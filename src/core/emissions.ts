@@ -1,3 +1,4 @@
+/** CO2 per kilometre for each travel mode, used for the carbon impact of a switch. */
 import type { Mode, Profile } from "./types";
 
 /**
@@ -23,6 +24,7 @@ export const TAILPIPE_FREE: readonly Mode[] = ["metro", "e_rickshaw", "walk", "c
 /** Working days in a month, used to turn a weekly routine into a monthly figure. */
 const WEEKS_PER_MONTH = 4.3;
 
+/** Kilometres per month for the round-trip commute by `mode`; zero when working from home. */
 export function monthlyKm(commute: Profile["commute"], mode: Mode): number {
   return mode === "wfh" ? 0 : commute.km * 2 * commute.daysPerWeek * WEEKS_PER_MONTH;
 }

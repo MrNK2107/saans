@@ -1,4 +1,5 @@
 "use client";
+/** The right-now strip: advice for the current band, the best window and the first action. */
 
 import { BAND_HOURS, bandAt, type Band } from "@/core/bands";
 import { useT } from "../useT";

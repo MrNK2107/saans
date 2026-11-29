@@ -1,3 +1,4 @@
+/** Web app manifest so Saans can be installed on a phone. */
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {

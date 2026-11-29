@@ -1,3 +1,4 @@
+/** Tests for the nonce-based Content Security Policy. */
 import { describe, expect, it } from "vitest";
 import { buildPolicy } from "./csp";
 

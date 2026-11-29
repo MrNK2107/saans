@@ -1,3 +1,4 @@
+/** POST /api/chat: answers a question and returns proposed changes for approval. */
 import { AiUnavailable, pickProvider } from "@/ai/provider";
 import { applyChange, describeChange } from "@/core/changes";
 import { buildPlan } from "@/core/plan";

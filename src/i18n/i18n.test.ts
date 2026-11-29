@@ -1,3 +1,4 @@
+/** Tests that English and Hindi have identical keys and placeholders. */
 import { describe, expect, it } from "vitest";
 import { en } from "./en";
 import { hi } from "./hi";

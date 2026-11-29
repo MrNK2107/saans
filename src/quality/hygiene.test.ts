@@ -1,3 +1,4 @@
+/** Repository hygiene checks: required docs, banned patterns, secrets and size limits. */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -42,8 +43,8 @@ describe("repository hygiene", () => {
       "vercel.json",
       "firestore.rules",
       "docs/ARCHITECTURE.md",
-      "docs/ACCESSIBILITY.md",
-      "docs/TESTING.md",
+      "ACCESSIBILITY.md",
+      "TESTING.md",
       "docs/MODEL.md",
       "docs/DEPLOYMENT.md",
       ".github/workflows/ci.yml",

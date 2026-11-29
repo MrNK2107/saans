@@ -1,3 +1,4 @@
+/** Tests for the sign-in dialog, including the dev double-mount regression. */
 import { render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
