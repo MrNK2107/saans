@@ -44,6 +44,16 @@ describe("buildBands", () => {
       expect(band.aqi).toBe(Math.round(avg));
     }
   });
+
+  it("shows hours with no readings yet as clean rather than inventing smog", () => {
+    const morning = plan.hourly.filter((h) => h.hour < 12);
+    const partial = buildBands({ ...plan, hourly: morning });
+    for (const band of partial.slice(4)) {
+      expect(band).toMatchObject({ aqi: 0, category: "good" });
+      expect(band.kind).not.toBe("stay_in");
+    }
+    expect(partial.slice(0, 4).map((b) => b.aqi)).toEqual(bands.slice(0, 4).map((b) => b.aqi));
+  });
 });
 
 describe("actionHour", () => {

@@ -21,9 +21,8 @@ export function Drawer({
 
   useEffect(() => {
     const el = dialog.current;
-    if (!el) return;
-    if (open && !el.open) el.showModal();
-    if (!open && el.open) el.close();
+    if (open && el?.open === false) el.showModal();
+    if (!open && el?.open) el.close();
   }, [open]);
 
   return (

@@ -3,6 +3,7 @@ import { LOCALITIES } from "@/core/localities";
 import { SelectField } from "./FormFields";
 
 const LOCALITY_IDS = LOCALITIES.map((l) => l.id);
+/** Display names by id; built from the same list as the options, so every option has one. */
 const LOCALITY_NAMES = new Map(LOCALITIES.map((l) => [l.id, l.name]));
 
 interface Props {
@@ -20,7 +21,7 @@ export function LocalitySelect({ id, label, value, onChange }: Props) {
       label={label}
       value={value}
       options={LOCALITY_IDS}
-      text={(locality) => LOCALITY_NAMES.get(locality) ?? locality}
+      text={(locality) => String(LOCALITY_NAMES.get(locality))}
       onChange={onChange}
     />
   );

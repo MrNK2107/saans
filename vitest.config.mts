@@ -20,6 +20,8 @@ export default defineConfig({
         "src/store/firebase.ts",
         "src/store/cloud.ts",
       ],
+      // CI fails if any of these drops: every line, branch and function is exercised.
+      thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
   },
 });

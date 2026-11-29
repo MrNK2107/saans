@@ -1,5 +1,21 @@
 # Testing
 
+## Result
+
+| Measure                       | Value                                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| Unit, component and API tests | **288 passing** in 42 files                                                                    |
+| Coverage                      | **100%** statements (1,370), branches (739), functions (427), lines (1,188)                    |
+| Coverage gate                 | `thresholds` of 100 on all four in [`vitest.config.mts`](vitest.config.mts); CI fails below it |
+| End-to-end runs               | **46 passing** on desktop Chrome and Pixel 7, with axe WCAG 2.2 AA audits                      |
+| Firestore rules               | owner, stranger, malformed and forged-owner cases on the emulator                              |
+| Network or model needed       | none: mock AI provider and a built-in sample day                                               |
+
+Coverage is measured on everything in `src/` except the route `page.tsx` files and root layout (exercised
+end to end by Playwright) and the two Firebase adapters (exercised by the rules tests and e2e).
+
+## Suites
+
 | Suite                        | Command                                     | What it covers                                                                                                                                                                  |
 | ---------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit, component, API         | `npm run coverage`                          | The decision engine, AI engines with fakes, prompts and tools, every API route (success, fallback, cache, 400/413/415/429/503), UI components, dictionaries, repository hygiene |

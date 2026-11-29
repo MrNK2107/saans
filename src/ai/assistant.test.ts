@@ -4,9 +4,9 @@ import { buildPlan } from "@/core/plan";
 import { sampleDay } from "@/core/sample";
 import { DEFAULT_PROFILE } from "@/core/types";
 import { createAssistant, cleanNarrative } from "./assistant";
-import { AiUnavailable, type Engine, type Turn } from "./contracts";
+import { AiUnavailable, parseJsonText, type Engine, type Turn } from "./contracts";
 import { keysFromEnv, rotating } from "./gemini";
-import { fence, narratePrompt, planFacts } from "./prompts";
+import { fence, householdFacts, narratePrompt, planFacts } from "./prompts";
 import { mockProvider } from "./mock";
 import { TOOLS, parseCalls } from "./tools";
 
@@ -173,5 +173,24 @@ describe("Gemini keys", () => {
     await expect(rotating([bad, b])({ model: "m", contents: "x" })).rejects.toThrow("bad");
     const allOut = rotating([a, a]);
     await expect(allOut({ model: "m", contents: "x" })).rejects.toBe(quota);
+  });
+});
+
+describe("edge cases", () => {
+  it("treats a missing model reply as unreadable", () => {
+    expect(() => parseJsonText(undefined)).toThrow(AiUnavailable);
+  });
+
+  it("the mock declines a change the household cannot take", async () => {
+    const broken = { ...profile, households: 0 };
+    const out = await mockProvider.converse(broken, plan, [{ role: "user", text: "A purifier?" }]);
+    expect(out).toEqual({ reply: "I could not apply that.", changes: [] });
+  });
+
+  it("sends the household count only for community plans", () => {
+    expect(householdFacts(profile).households).toBeUndefined();
+    expect(householdFacts({ ...profile, audience: "community", households: 120 }).households).toBe(
+      120,
+    );
   });
 });

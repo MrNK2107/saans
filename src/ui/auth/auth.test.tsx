@@ -8,6 +8,12 @@ import * as auth from "@/store/auth";
 import { AuthButton } from "../shell/AuthButton";
 import { AuthDialog } from "./AuthDialog";
 import { authErrorKey } from "./errors";
+import type { User } from "firebase/auth";
+
+/** A signed-in account with only the fields the header reads. */
+function fakeUser(fields: Pick<User, "email" | "displayName">): User {
+  return Object.assign(Object.create(null), fields);
+}
 
 vi.mock("@/store/firebase", () => ({ firebaseEnabled: true, getFirebase: vi.fn() }));
 
@@ -199,7 +205,7 @@ describe("AuthButton", () => {
   it("shows who is signed in and signs out", async () => {
     const signOut = vi.spyOn(auth, "signOutUser").mockResolvedValue();
     vi.spyOn(auth, "watchAuth").mockImplementation(async (onUser) => {
-      onUser({ email: "asha@example.com", displayName: null } as never);
+      onUser(fakeUser({ email: "asha@example.com", displayName: null }));
       return () => {};
     });
     render(<AuthButton />);
@@ -213,7 +219,7 @@ describe("AuthButton", () => {
   it("restores a returning person's session without a click", async () => {
     localStorage.setItem("saans.signedIn", "1");
     const watch = vi.spyOn(auth, "watchAuth").mockImplementation(async (onUser) => {
-      onUser({ email: "back@example.com", displayName: null } as never);
+      onUser(fakeUser({ email: "back@example.com", displayName: null }));
       return () => {};
     });
     render(<AuthButton />);

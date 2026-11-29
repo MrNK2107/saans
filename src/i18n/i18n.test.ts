@@ -44,3 +44,20 @@ describe("translate", () => {
     expect(translator("hi")("air.title", { area: "द्वारका" })).toBe("आज द्वारका की हवा");
   });
 });
+
+describe("translate fallbacks", () => {
+  it("uses English for a missing Hindi string, then the key itself", () => {
+    const hiText = hi["air.title"];
+    const enText = en["air.title"];
+    try {
+      Reflect.deleteProperty(hi, "air.title");
+      expect(translate("hi", "air.title", { area: "Saket" })).toBe("Air in Saket today");
+      Reflect.deleteProperty(en, "air.title");
+      expect(translate("hi", "air.title")).toBe("air.title");
+    } finally {
+      Reflect.set(hi, "air.title", hiText);
+      Reflect.set(en, "air.title", enText);
+    }
+    expect(translate("hi", "air.title", { area: "साकेत" })).toBe("आज साकेत की हवा");
+  });
+});

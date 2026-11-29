@@ -58,12 +58,21 @@ function safeStorage(): Storage | undefined {
   }
 }
 
+/** The saved text, or null when nothing is saved or storage refuses the read (some blocked modes). */
+function readRaw(): string | null {
+  try {
+    return safeStorage()?.getItem(KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 let cachedRaw: string | null | undefined;
 let cachedProfile: Profile = DEFAULT_PROFILE;
 
 /** A referentially stable snapshot, as useSyncExternalStore requires. */
 function snapshot(): Profile {
-  const raw = safeStorage()?.getItem(KEY) ?? null;
+  const raw = readRaw();
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     cachedProfile = loadProfile();

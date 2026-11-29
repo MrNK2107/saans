@@ -33,19 +33,12 @@ export function maskAction(c: Context): Action | null {
 export function exerciseAction(c: Context): Action | null {
   if (!c.profile.lifestyle.outdoorExercise) return null;
   const hour = bestHour(c);
-  const options: { exerciseHour: number | null; label: string | number }[] = [
-    { exerciseHour: hour, label: hour },
-    { exerciseHour: null, label: "indoors" },
-  ];
   const base = baselineBehaviour(c.profile);
   const before = dose(c, base, c.mover);
-  const scored = options.map((o) => ({
-    o,
-    d: dose(c, { ...base, exerciseHour: o.exerciseHour }, c.mover),
-  }));
-  scored.sort((a, b) => a.d - b.d);
-  const top = scored[0];
-  if (!top) return null;
+  const atHour = dose(c, { ...base, exerciseHour: hour }, c.mover);
+  const indoors = dose(c, { ...base, exerciseHour: null }, c.mover);
+  // On a tie the cleanest outdoor hour wins.
+  const top = indoors < atHour ? { d: indoors, label: "indoors" } : { d: atHour, label: hour };
   const pct = reduction(before, top.d);
   if (pct < MIN_GAIN) return null;
   return {
@@ -54,7 +47,7 @@ export function exerciseAction(c: Context): Action | null {
     cost: "free",
     impactPct: pct,
     co2Kg: null,
-    params: { when: top.o.label },
+    params: { when: top.label },
   };
 }
 

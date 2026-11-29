@@ -22,15 +22,18 @@ const PM10_BANDS: readonly Band[] = [
   [431, 510, 401, 500],
 ];
 
+/** Highest index the CPCB scale defines; readings above the last band are capped here. */
+const MAX_INDEX = 500;
+
 function subIndex(value: number, bands: readonly Band[]): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
-  const last = bands[bands.length - 1] as Band;
-  if (value >= last[1]) return last[3];
-  // Values between two bands (e.g. 30.5) belong to the upper band's start.
-  const band = bands.find(([, hi]) => value <= hi) ?? last;
-  const [bLo, bHi, iLo, iHi] = band;
-  const v = Math.max(value, bLo);
-  return Math.round(((iHi - iLo) / (bHi - bLo)) * (v - bLo) + iLo);
+  for (const [bLo, bHi, iLo, iHi] of bands) {
+    if (value > bHi) continue;
+    // Values between two bands (e.g. 30.5) belong to the upper band's start.
+    const v = Math.max(value, bLo);
+    return Math.round(((iHi - iLo) / (bHi - bLo)) * (v - bLo) + iLo);
+  }
+  return MAX_INDEX;
 }
 
 /** CPCB sub-index for a PM2.5 concentration in µg/m³. */

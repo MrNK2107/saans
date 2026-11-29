@@ -97,20 +97,15 @@ export function indoorSeries(
   return out;
 }
 
-/** Fractions of each hour spent in each place for one weekday. */
-function timeline(p: Profile, persona: PersonaId, b: Behaviour): Record<Place, number>[] {
-  const slots = hours(24).map(() => ({ home: 1, away: 0, commute: 0, outdoor: 0 }));
+/** Fractions of one hour (0 to 23) of a weekday spent in each place. */
+function slotAt(p: Profile, persona: PersonaId, b: Behaviour, h: number): Record<Place, number> {
+  const slot = { home: 1, away: 0, commute: 0, outdoor: 0 };
   const move = (from: number, to: number, place: Place) => {
-    for (let h = Math.floor(from); h < Math.ceil(to) && h < 24; h++) {
-      if (h < 0) continue;
-      const overlap = Math.min(to, h + 1) - Math.max(from, h);
-      if (overlap <= 0) continue;
-      const slot = slots[h];
-      if (!slot) continue;
-      const take = Math.min(overlap, slot.home);
-      slot.home -= take;
-      slot[place] += take;
-    }
+    const overlap = Math.min(to, h + 1) - Math.max(from, h);
+    if (overlap <= 0) return;
+    const take = Math.min(overlap, slot.home);
+    slot.home -= take;
+    slot[place] += take;
   };
   if (persona === "commuter" && b.mode !== "wfh") {
     const trip = Math.min(1.5, p.commute.km / SPEED[b.mode]);
@@ -119,13 +114,12 @@ function timeline(p: Profile, persona: PersonaId, b: Behaviour): Record<Place, n
     move(17, 17 + trip, "commute");
   }
   if (b.exerciseHour !== null) move(b.exerciseHour, b.exerciseHour + 1, "outdoor");
-  return slots;
+  return slot;
 }
 
 /** Models one persona's day: where they are each hour, what they breathe there, and how much. */
 export function exposure(day: Day, p: Profile, b: Behaviour, persona: PersonaId): Exposure {
-  const slots = timeline(p, persona, b);
-  const atHome = slots.map((s) => s.home > 0.5);
+  const atHome = hours(24).map((h) => slotAt(p, persona, b, h).home > 0.5);
   const indoor = indoorSeries(day, p, b, atHome);
   const commuteRate = COMMUTE_BREATHING[b.mode] ?? BREATHING.commute;
   const masked = MASK_PENETRATION[b.mask];
@@ -133,10 +127,11 @@ export function exposure(day: Day, p: Profile, b: Behaviour, persona: PersonaId)
   let air = 0;
   let peakHour = 0;
   let peak = -1;
-  slots.forEach((s, h) => {
+  indoor.forEach((inside, h) => {
+    const s = slotAt(p, persona, b, h);
     const outdoor = day.pm25[h] ?? 0;
     const parts: [number, number, number][] = [
-      [s.home, BREATHING.home, indoor[h] ?? 0],
+      [s.home, BREATHING.home, inside],
       [s.away, BREATHING.away, outdoor * AWAY_FACTOR],
       [s.commute, commuteRate, outdoor * COMMUTE_FACTOR[b.mode] * masked],
       [s.outdoor, BREATHING.outdoor, outdoor * masked],
@@ -152,7 +147,8 @@ export function exposure(day: Day, p: Profile, b: Behaviour, persona: PersonaId)
       peakHour = h;
     }
   });
-  return { dose, meanConc: air > 0 ? dose / air : 0, peakHour, indoor };
+  // Every hour breathes some air (its place fractions sum to one), so `air` is never zero.
+  return { dose, meanConc: dose / air, peakHour, indoor };
 }
 
 /** Whole-number percentage by which `after` is lower than `before` (negative when it is higher). */

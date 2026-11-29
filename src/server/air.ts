@@ -25,10 +25,10 @@ function fillGaps(values: (number | null)[]): number[] | null {
   const known = (x: number | null | undefined): x is number => typeof x === "number";
   return values.map((v, i) => {
     if (v !== null) return v;
-    const before = values.slice(0, i).reverse().find(known);
-    const after = values.slice(i + 1).find(known);
-    if (before !== undefined && after !== undefined) return (before + after) / 2;
-    return before ?? after ?? 0;
+    // At least one hour is known, so a gap always has one or two neighbours to average.
+    const near = [values.slice(0, i).reverse().find(known), values.slice(i + 1).find(known)];
+    const found = near.filter(known);
+    return found.reduce((sum, x) => sum + x, 0) / found.length;
   });
 }
 

@@ -67,11 +67,11 @@ const MEASURED = [
   fuelAction,
 ];
 
-/** The measured actions that clear the bar, largest impact first. */
+/** The measured actions that clear the bar, largest impact first (every measured builder sets `impactPct`). */
 function measuredActions(c: Context): Action[] {
   return MEASURED.map((make) => make(c))
     .filter((a): a is Action => a !== null)
-    .sort((a, b) => (b.impactPct ?? 0) - (a.impactPct ?? 0));
+    .sort((a, b) => Number(b.impactPct) - Number(a.impactPct));
 }
 
 /** Before-and-after exposure for each persona when every measured action is followed. */

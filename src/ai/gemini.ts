@@ -111,9 +111,7 @@ export function rotating(generates: Generate[]): Generate {
   return async (params) => {
     const start = next++ % generates.length;
     let last: unknown;
-    for (let i = 0; i < generates.length; i++) {
-      const generate = generates[(start + i) % generates.length];
-      if (!generate) continue;
+    for (const generate of [...generates.slice(start), ...generates.slice(0, start)]) {
       try {
         return await generate(params);
       } catch (error) {

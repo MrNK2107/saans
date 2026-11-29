@@ -1,5 +1,5 @@
 /** Tests for the per-client rate limiter. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createThrottle, ipOf } from "./throttle";
 
 describe("createThrottle", () => {
@@ -48,5 +48,33 @@ describe("ipOf", () => {
   });
   it("falls back when no address is known", () => {
     expect(ipOf(new Request("http://x"))).toBe("unknown");
+  });
+});
+
+describe("createThrottle pruning", () => {
+  it("drops expired clients once it tracks many, keeping those still inside their window", () => {
+    let t = 0;
+    const throttle = createThrottle({ limit: 1, windowMs: 1_000, scale: 1, now: () => t });
+    for (let i = 0; i <= 5_000; i++) throttle.hit(`old-${i}`);
+    t = 500;
+    throttle.hit("recent");
+    t = 1_000;
+    expect(throttle.hit("newcomer").ok).toBe(true);
+    expect(throttle.hit("recent")).toEqual({ ok: false, retryAfter: 1 });
+    expect(throttle.hit("old-0").ok).toBe(true);
+  });
+
+  it("reads RATE_LIMIT_SCALE, ignoring values that are not a positive number", () => {
+    const allowed = (scale: string) => {
+      vi.stubEnv("RATE_LIMIT_SCALE", scale);
+      const throttle = createThrottle({ limit: 1, windowMs: 1_000, now: () => 0 });
+      vi.unstubAllEnvs();
+      let n = 0;
+      while (throttle.hit("a").ok) n++;
+      return n;
+    };
+    expect(allowed("2")).toBe(2);
+    expect(allowed("nope")).toBe(1);
+    expect(allowed("0.5")).toBe(1);
   });
 });

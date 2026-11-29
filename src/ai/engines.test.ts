@@ -114,3 +114,57 @@ describe("pickProvider", () => {
     expect(pickProvider({})).toBeNull();
   });
 });
+
+describe("ollamaEngine requests", () => {
+  const respond = (body: unknown, status = 200) =>
+    vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+
+  it("sends the history and tools, trimming a trailing slash from the address", async () => {
+    const fetcher = respond({ message: { content: "Hi" } });
+    const engine = ollamaEngine({ url: "http://o/", model: "m", fetcher });
+    const tool = { name: "set_cooking", description: "d", parameters: { type: "object" } };
+    const out = await engine.tools({
+      system: "s",
+      history: [
+        { role: "user", text: "q" },
+        { role: "assistant", text: "a" },
+      ],
+      tools: [tool],
+      temperature: 0.1,
+    });
+    expect(out).toEqual({ text: "Hi", calls: [] });
+    const [url, init] = must(fetcher.mock.calls[0]);
+    expect(url).toBe("http://o/api/chat");
+    expect(JSON.parse(init.body)).toMatchObject({
+      messages: [
+        { role: "system", content: "s" },
+        { role: "user", content: "q" },
+        { role: "assistant", content: "a" },
+      ],
+      tools: [{ type: "function", function: tool }],
+      options: { temperature: 0.1 },
+    });
+  });
+
+  it("reads an empty answer and a call without a function as blanks", async () => {
+    const engine = ollamaEngine({ url: "http://o", model: "m", fetcher: respond({}) });
+    expect(await engine.tools({ system: "s", history: [], tools: [], temperature: 0 })).toEqual({
+      text: "",
+      calls: [],
+    });
+    const odd = ollamaEngine({
+      url: "http://o",
+      model: "m",
+      fetcher: respond({ message: { tool_calls: [{}] } }),
+    });
+    expect(await odd.tools({ system: "s", history: [], tools: [], temperature: 0 })).toEqual({
+      text: "",
+      calls: [{ name: undefined, args: undefined }],
+    });
+  });
+
+  it("reports a server error as unavailable", async () => {
+    const engine = ollamaEngine({ url: "http://o", model: "m", fetcher: respond({}, 500) });
+    await expect(engine.json(req)).rejects.toThrow("The local AI model returned an error.");
+  });
+});
